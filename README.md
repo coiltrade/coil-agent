@@ -130,4 +130,6 @@ can lose money and an automated agent can lose it faster and more consistently t
 would by hand. Paper-trade it for a long time. You are responsible for every order your
 machine sends.
 
+Coil's free MCP server and the full tool list: [coil.trade/agents](https://coil.trade/agents).
+
 MIT licensed. Not affiliated with Alpaca, Robinhood, or Anthropic.
