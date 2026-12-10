@@ -1,0 +1,8 @@
+# Only the Actor itself is uploaded by `apify push`.
+README.md
+!.actor/README.md
+LICENSE
+coil_agent/
+examples/
+tests/
+.github/

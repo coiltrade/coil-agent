@@ -6,32 +6,32 @@
     "book": {
       "title": "Book",
       "type": "string",
-      "description": "Which book to read. spx = S&P 500, qqq = Nasdaq-100, macro = bonds/income/metals/commodities, crypto = BTC + ETH trend, all = every book.",
+      "description": "Which book to read. spx = S&P 500, qqq = Nasdaq-100, macro = bonds, income, metals and commodities, crypto = major and smaller coins, all = every book.",
       "editor": "select",
-      "enum": ["all", "spx", "qqq", "macro", "crypto"],
-      "enumTitles": ["All books", "S&P 500", "Nasdaq-100", "Macro", "Crypto"],
-      "default": "all"
+      "enum": [
+        "all",
+        "spx",
+        "qqq",
+        "macro",
+        "crypto"
+      ],
+      "enumTitles": [
+        "All books",
+        "S&P 500",
+        "Nasdaq-100",
+        "Macro",
+        "Crypto"
+      ],
+      "default": "all",
+      "prefill": "all"
     },
     "includeRegime": {
-      "title": "Include the regime verdict",
+      "title": "Include the market verdict",
       "type": "boolean",
-      "description": "Add one row per book carrying the regime verdict and permission ladder. Read this FIRST — if the ladder says CASH, the ranked names are context, not a green light.",
+      "description": "Add one row per book with the market verdict. Read it first. A book is standing down when regime_mode is RISK_OFF or ladder_rung is CASH. The names under it are then context, not a green light.",
       "default": true,
       "editor": "checkbox"
-    },
-    "includeRecord": {
-      "title": "Include the publisher's record",
-      "type": "boolean",
-      "description": "Add a row with the engine's own return vs SPY and QQQ (free, funding-adjusted, published with its sample size).",
-      "default": false,
-      "editor": "checkbox"
-    },
-    "licenseKey": {
-      "title": "Coil Scanner license key (optional)",
-      "type": "string",
-      "description": "Leave empty for the free board (full board, one market day delayed). A Coil Scanner key ($12/mo, coil.trade/scanner) returns the live intraday board.",
-      "editor": "textfield",
-      "isSecret": true
     }
-  }
+  },
+  "description": "Choose a book, or leave the defaults to read all four."
 }

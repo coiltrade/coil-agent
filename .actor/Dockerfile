@@ -4,7 +4,7 @@
 FROM python:3.11-slim
 
 WORKDIR /usr/src/app
-COPY . ./
+COPY actor_main.py ./
 
 ENV PYTHONUNBUFFERED=1
 CMD ["python3", "-m", "actor_main"]

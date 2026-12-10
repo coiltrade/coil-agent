@@ -1,65 +1,60 @@
-# Coil Market Board — scored US stocks for AI agents
+# Coil Market Board: scored US stocks for AI agents
 
-Returns a **scored, ranked US stock market board** as dataset rows: a regime verdict per book,
-then every scored name with opportunity, entry-quality and hold-strength scores — so an agent has
-a disciplined read instead of screening 500 tickers and buying whatever it saw most recently.
+A small, structured market read for AI agents and scripts. Each run returns a market verdict for four books, plus the three highest-scored names in each, as clean dataset rows.
 
-Free tier needs **no key, no wallet and no account**.
+It answers two questions in order: **is this a market to be buying in?** and **which names score highest right now?**
 
 ## What you get
 
-Each run writes three kinds of row:
+The scores come from Coil's board of 650+ US stocks and ETFs (S&P 500, Nasdaq-100 and a macro book of bonds, income, metals and commodities), plus a crypto book. This Actor returns a **sample** of that board, not the whole list.
 
 | `row_type` | What it is |
 |---|---|
-| `regime` | One per book — the verdict and the permission ladder. **Read these first.** |
-| `name` | One per scored security: `opp`, `entry_q`, `hold_q`, `state`, sector, leadership flag. |
-| `record` | Optional. The publisher's own return vs SPY and QQQ, with its sample-size note. |
+| `regime` | One per book: the market verdict in plain words. **Read these first.** |
+| `name` | Up to three per book: the highest-scored names, with score, state, sector and price. |
 
-**Read top-down.** If a book's `ladder_rung` is `CASH`, the ranked names under it are context, not
-a green light. An agent that skips the regime row and buys the top-ranked name every day is not
-running this strategy.
+A full run writes up to 16 rows. No key or login is needed beyond your Apify account.
 
 ## Input
 
 | Field | Default | Meaning |
 |---|---|---|
-| `book` | `all` | `all`, `spx` (S&P 500), `qqq` (Nasdaq-100), `macro`, `crypto` |
-| `includeRegime` | `true` | Emit the regime row per book |
-| `includeRecord` | `false` | Emit the publisher's benchmark-relative record |
-| `licenseKey` | — | Optional [Coil Scanner](https://coil.trade/scanner) key for the live intraday board |
+| `book` | `all` | `all`, `spx` (S&P 500), `qqq` (Nasdaq-100), `macro` or `crypto` |
+| `includeRegime` | `true` | Include the market verdict row for each book |
 
-The live board recomputes **about every 5 minutes while the US market is open**; the free tier is the same board **one market day delayed**. `/api/board/asof` is the exception everywhere: an immutable archive, never revised. Without a licence key you get the full board **one market day delayed** — genuinely usable for a
-swing-timeframe agent, which is what this is for.
+```json
+{ "book": "spx", "includeRegime": true }
+```
 
-## Reading the scores
+## Output
 
-- **`opp`** — opportunity, 0–100. A percentile **rank** across the scored universe on the publish
-  date. Not a return forecast.
-- **`entry_q`** — entry quality, 0–100: buyable now versus extended. Timing only.
-- **`hold_q`** — hold strength, 0–100: trend durability if a position already exists.
-- **`state`** — `firing` / `ready` / `setup` / `wait` / `chase` / `falling`. Never an instruction.
+```json
+{ "row_type": "regime", "book": "spx", "asof": "YYYY-MM-DD", "published": "YYYY-MM-DD HH:MM:SS", "regime_mode": "RISK_OFF", "verdict": "CASH: ...", "ladder_rung": "CASH" }
+{ "row_type": "name", "book": "spx", "asof": "YYYY-MM-DD", "published": "YYYY-MM-DD HH:MM:SS", "sym": "TICKER", "name": "Company name", "sector": "Sector", "opp": 72, "state": "cold", "price": 100.0 }
+```
 
-## Check the publisher before trusting it
+**A book is standing down when regime_mode is RISK_OFF or ladder_rung is CASH.** Check both fields. The names under a book that is standing down are context, not a green light.
 
-Both free and unauthenticated:
+- **`regime_mode`**: the market verdict as one word, on every book. `RISK_OFF` means stand down. Other values, such as `SELECTIVE`, are explained by the `verdict` text beside them.
+- **`ladder_rung`**: a second check for the S&P 500 and Nasdaq-100 books, where `CASH` means stand down. It is empty for the macro and crypto books, and empty does not mean open.
+- **`opp`**: opportunity score, 0 to 100. It describes the setup; it is not a return forecast.
+- **`state`**: `firing` (an entry setup is live), `building` (one is forming) or `cold` (none is live). A high score with a `cold` state is common. `firing` doesn't override a book that is standing down. A description, never an instruction.
+- **`price`**: the price the board used at `published` (Pacific time). Not a live quote.
 
-- **[coil.trade/api/perf](https://coil.trade/api/perf)** — the engine's own return versus SPY and
-  QQQ, funding-adjusted, published with its sample size. Omitted rather than estimated when the
-  underlying data is unavailable.
-- **[coil.trade/api/board/proof](https://coil.trade/api/board/proof)** — an append-only SHA-256
-  commitment over every archived day, written at publish time **before the outcome was known**,
-  with a verification recipe that reproduces byte-identically in Python and JavaScript.
+## How fresh is it?
 
-## Other ways to read the same board
+The sample refreshes about hourly during US market hours. Running it more often returns the same rows, so once an hour is enough. Outside market hours you get the latest published sample.
 
-- Free MCP server: `claude mcp add --transport http coil https://coil.trade/mcp`
-- Pay per read over [x402](https://x402.org) — $0.001–$0.25, no account
-- Open source harness: [github.com/joeyfife/coil-agent](https://github.com/joeyfife/coil-agent)
+## Using it from an AI agent
+
+Ask your agent to read the `regime` rows first, and to skip the names in any book that is standing down. A book is standing down when regime_mode is RISK_OFF or ladder_rung is CASH. An example prompt:
+
+> Run Coil Market Board for all books. A book is standing down when regime_mode is RISK_OFF or ladder_rung is CASH. Tell me which books are standing down and why. For the others, list the top names with their score and state.
+
+## What it doesn't do
+
+It doesn't place orders, connect to a broker, or return stop prices, targets, order sizes or share counts.
 
 ## Disclaimer
 
-Impersonal research publication — identical for every reader. **Scores and states only: never stop
-prices, never target prices, never individualized investment advice.** Not a managed account, not a
-signal service, not a guarantee of any outcome. Markets can lose money and an automated agent can
-lose it faster. See [coil.trade/terms](https://coil.trade/terms).
+This is an impersonal research publication, identical for every reader. It is not investment advice, a recommendation to buy or sell, or a promise of any result. Scores describe historical and technical structure, not future returns. You can lose money trading, and an automated agent can lose it faster. The crypto book is a research read only; Coil does not trade it.

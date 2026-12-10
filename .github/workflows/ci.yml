@@ -10,4 +10,4 @@ jobs:
       - name: Byte-compile
         run: python -m compileall -q coil_agent
       - name: Offline tests (no network)
-        run: python tests/test_offline.py
+        run: python tests/test_offline.py && python tests/test_actor.py
