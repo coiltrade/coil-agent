@@ -2,7 +2,7 @@
 
 Two tiers, same schema, chosen automatically by what you have configured:
 
-  free      no key, no wallet, no account — the full board one market day delayed
+  free      no key, no wallet, no account — a sample: the verdict and top three names per book, about hourly in market hours
   license   COIL_LICENSE_KEY — the live intraday board (recomputed ~5 min in market hours)
 
 (x402 pay-per-read exists too, but through any standard x402 client against the same
@@ -84,7 +84,7 @@ def proof(date: str | None = None) -> dict:
 
 
 def board(live: bool = False) -> dict:
-    """The board. Delayed and free by default; live when a license key is configured.
+    """The board. The free sample by default; the full live board when a license key is configured.
 
     Returns the same shape either way, so nothing downstream changes when you upgrade."""
     if live and not os.environ.get("COIL_LICENSE_KEY"):

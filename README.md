@@ -34,19 +34,19 @@ Everything is appended to `coil_agent_journal.jsonl`, including the days it did 
 
 ## Where the data comes from
 
-[Coil, a rules-based long-only stock scanner](https://coil.trade) scores ~560 US names (S&P 500, Nasdaq-100, macro ETFs) plus a
-long-only BTC/ETH trend book each market morning: `opp_pct` (opportunity 0–100), `entry_q`
+[Coil, a rules-based stock scanner](https://coil.trade) scores 650+ US stocks and ETFs (S&P 500, Nasdaq-100, macro ETFs) plus a
+crypto book: `opp_pct` (opportunity 0–100), `entry_q`
 (buyable now vs extended), `hold_q` (trend durability), and a `state`
 (`firing` / `ready` / `setup` / `wait` / `chase` / `falling`).
 
 | Tier | How | What you get |
 |---|---|---|
-| **Free** (default) | nothing to configure | Full board, one market day delayed |
-| Free MCP | `claude mcp add --transport http coil https://coil.trade/mcp` | Same board as agent tools |
+| **Free** (default) | nothing to configure | A sample: the market verdict and the three highest-scored names per book, refreshed about hourly in US market hours |
+| Free MCP | `claude mcp add --transport http coil https://coil.trade/mcp` | A free sample of the board as agent tools |
 | License | `COIL_LICENSE_KEY=…` | Live intraday board (~5 min in market hours) |
 | x402 | any x402 client | Pay per read in USDC, no account |
 
-The delayed tier is genuinely usable for a swing-timeframe strategy, which is what this is.
+The sample carries `opp` and `state` only; `entry_q` and `hold_q` come with the licensed board.
 
 ## Check the publisher before you trust it
 
@@ -88,7 +88,7 @@ If you want those decisions made for you, that is a different product and this i
 | `COIL_CASH_FLOOR_PCT` | `0.20` | Fraction of equity never deployed |
 | `COIL_MIN_NOTIONAL` | `10` | Skip orders smaller than this ($) |
 | `COIL_JOURNAL` | `coil_agent_journal.jsonl` | Where the run journal is written |
-| `COIL_LICENSE_KEY` | – | Live board instead of delayed |
+| `COIL_LICENSE_KEY` | – | The full live board instead of the free sample |
 | `ALPACA_API_KEY_ID` / `ALPACA_API_SECRET_KEY` | – | Paper trading (free, unfunded) |
 
 ## Use it from an AI agent
@@ -108,12 +108,10 @@ that encodes it.
 ## Run it on Apify (no install)
 
 This repo doubles as an [Apify](https://apify.com) Actor — `.actor/` carries the input schema,
-a dataset view and a dependency-free Dockerfile. It publishes the board as dataset rows: one
-`regime` row per book (read it first) and one `name` row per scored name, with an optional
-`record` row carrying the publisher's own return versus SPY and QQQ.
+a dataset view and a dependency-free Dockerfile. It publishes the free sample as dataset rows: one
+`regime` row per book (read it first) and up to three `name` rows per book.
 
-Inputs: `book` (all / spx / qqq / macro / crypto), `includeRegime`, `includeRecord`, and an
-optional Coil Scanner `licenseKey` for the live intraday board instead of the free delayed one.
+Inputs: `book` (all / spx / qqq / macro / crypto) and `includeRegime`.
 
 The same entry point runs locally with no Apify at all — it prints the rows instead of pushing
 them:

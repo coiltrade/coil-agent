@@ -40,6 +40,6 @@ processes, so a remote HTTP server goes through the `mcp-remote` bridge:
 }
 ```
 
-Free tier needs no key. A Coil Scanner license ($12/mo) upgrades every tool to the live
-intraday board — add `"headers": {"X-License-Key": "…"}` where your client supports it,
-or use the licensed REST tier instead (see the README).
+The free sample needs no key. A Coil Live license ($49/mo) opens the live tools: add
+`"headers": {"X-License-Key": "…"}` where your client supports it. A Coil Scanner license
+($19/mo) does not open MCP; it works on the licensed REST tier (see the README).
