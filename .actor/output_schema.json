@@ -1,0 +1,24 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Coil Market Board output",
+  "description": "One dataset row per book's regime verdict (optional) and one row per scored US stock or ETF: opportunity, entry-quality and hold-strength scores, rank and book.",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Board overview",
+      "description": "The ranked board: regime rows plus one row per scored name.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "scores": {
+      "type": "string",
+      "title": "Per-name scores",
+      "description": "Opportunity, entry-quality and hold-strength scores for each name.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=scores"
+    },
+    "allRows": {
+      "type": "string",
+      "title": "All rows (JSON)",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
