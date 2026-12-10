@@ -37,7 +37,7 @@ Everything is appended to `coil_agent_journal.jsonl`, including the days it did 
 [Coil, a rules-based stock scanner](https://coil.trade) scores 650+ US stocks and ETFs (S&P 500, Nasdaq-100, macro ETFs) plus a
 crypto book: `opp_pct` (opportunity 0–100), `entry_q`
 (buyable now vs extended), `hold_q` (trend durability), and a `state`
-(`firing` / `ready` / `setup` / `wait` / `chase` / `falling`).
+(`firing` = an entry setup is live, `building` = one is forming, `cold` = none is live; BTC and ETH can also read `IN` or `CASH`).
 
 | Tier | How | What you get |
 |---|---|---|
